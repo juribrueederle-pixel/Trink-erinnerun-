@@ -1,0 +1,39 @@
+Name : Android-APK erstellen
+
+auf :
+  push :
+    Branches : [ "Haupt" ]
+  workflow_dispatch :
+
+Jobs :
+  Erstellen :
+    läuft auf : ubuntu-latest
+    Schritte :
+      - Name : Code herunterladen
+        Verwendung : actions/checkout@v4
+
+      - Name : Java 17 einrichten
+        verwendet : actions/setup-java@v4
+        mit :
+          java-version : ' 17 '
+          Verteilung : ' temurin '
+
+      - Name : Debug-Keystore erstellen fehlt
+        Ausführung : |
+          if [ ! -f "debug.keystore" ]; then
+            keytool -genkeypair -v -keystore debug.keystore \
+              -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 \
+              -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+      - Name : Gradle ausführbar machen
+        Ausführen : chmod +x ./gradlew
+
+      - Name : Debug-APK erstellen
+        Ausführen : ./gradlew assembleDebug
+
+      - Name : APK hochladen
+        Verwendung : actions/upload-artifact@v4
+        mit :
+          Name : Trinkzeit-APK
+          Pfad : app/build/outputs/apk/debug/app-debug.apk
